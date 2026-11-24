@@ -32,6 +32,10 @@ So, welcome aboard! I'm excited to have you join us on this journey as we shape 
 
 ### ⚠️ The theme needs at least Hugo **Extended** v0.128.0.
 
+### ⚠️ The theme needs [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)
+
+Styles are compiled with Dart Sass, because LibSass was removed in Hugo v0.170.0. Install the `sass` executable and make sure it is in your `PATH` (also on your CI/hosting), for example `brew install sass/sass/sass` or `snap install dart-sass`. See the [Hugo docs](https://gohugo.io/functions/css/sass/#dart-sass) for other platforms and hosting providers.
+
 re-Terminal before v2.1.0 may work with versions of HUGO less than v0.128.0 below to v0.90.0 if you change the min version manually in mod files, but I didn't test it
 
 ---
@@ -150,7 +154,7 @@ You can also choose **one of the 3 possibilities** to install the theme:
 2. as a standalone local directory
 3. as a git submodule
 
-⚠️ The theme needs at least Hugo **Extended** v0.128.x.
+⚠️ The theme needs at least Hugo **Extended** v0.128.x and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
 
 ### Install theme as Hugo Module
 
