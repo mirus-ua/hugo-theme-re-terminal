@@ -1,7 +1,7 @@
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="{{ if .IsHome }}{{ $.Site.Params.Subtitle }}{{ else if .Description}}{{ .Description | plainify }}{{ else }}{{ .Summary | plainify }}{{ end }}" />
-<meta name="keywords" content="{{ with .Params.Keywords }}{{ delimit . ", " }}{{ else }}{{ $.Site.Params.Keywords }}{{ end }}" />
+<meta name="keywords" content="{{ with .Keywords }}{{ delimit . ", " }}{{ else }}{{ $.Site.Params.Keywords }}{{ end }}" />
 {{ if .Params.noindex }}
   {{ if or (eq (.Param "noindex") true) (eq (.Param "noindex") "true") }}
     <meta name="robots" content="noindex" /> 
@@ -11,25 +11,23 @@
 {{ end }}
 <link rel="canonical" href="{{ .Permalink }}" />
 
-{{ template "_internal/google_analytics.html" . }}
+{{ partial "google_analytics.html" . }}
 
-{{ $defaultStylesTemplate := resources.Get "css/style.scss" }}
-{{ $defaultStyles := $defaultStylesTemplate | resources.ExecuteAsTemplate "main.scss" .}}
-<!-- Local Theme Variables -->
-{{ if and (isset .Params "color") (not (eq .Params.color "")) }}
-  {{ $localColorCss := resources.Get (printf "css/color/%s.scss" .Params.color) }}
-  {{ $localCss := slice $localColorCss $defaultStyles | resources.Concat (printf "css/%s-local.scss" .Params.color) }}
-  {{ $options := (dict "transpiler" "libsass") }}
-  {{ $localColorStyles := $localCss | css.Sass $options }}
-  <link rel="stylesheet" href="{{ $localColorStyles.Permalink }}">
-{{ else }}
-  <!-- Theme Variables -->
-  {{ $colorCss := resources.Get (printf "css/color/%s.scss" ($.Site.Params.ThemeColor | default "blue")) }}
-  {{ $css := slice $colorCss $defaultStyles | resources.Concat "css/base.scss" }}
-  {{ $options := (dict "transpiler" "libsass" "targetPath" "styles.css" "outputStyle" "compressed" "enableSourceMap" true "precision" 6 "includePaths" (slice "node_modules")) }}
-  {{ $styles := $css | css.Sass $options }}
-  <link rel="stylesheet" href="{{ $styles.Permalink }}">
+<!-- Theme styles. Compiled with Dart Sass, the entry point is generated per accent color -->
+{{ $color := $.Site.Params.ThemeColor | default "blue" }}
+{{ $targetPath := "styles.css" }}
+{{ with .Params.color }}
+  {{ $color = . }}
+  {{ $targetPath = printf "css/%s-local.css" . }}
 {{ end }}
+{{ $variables := cond (in (slice "paper") $color) "variables-light" "variables" }}
+{{ $entry := printf "@use \"color/%s\";\n@use \"%s\";\n@use \"style\";\n" $color $variables | resources.FromString (printf "css/entry-%s.scss" $color) }}
+{{ $centerTheme := "flex-start" }}
+{{ if $.Site.Params.CenterTheme }}{{ $centerTheme = "center" }}{{ end }}
+{{ $vars := dict "centerTheme" $centerTheme }}
+{{ $options := dict "transpiler" "dartsass" "targetPath" $targetPath "outputStyle" "compressed" "enableSourceMap" true "includePaths" (slice "node_modules") "vars" $vars }}
+{{ $styles := $entry | css.Sass $options }}
+<link rel="stylesheet" href="{{ $styles.Permalink }}">
 
 <!-- Custom CSS to override theme properties (/static/style.css) -->
 {{ if (fileExists "static/style.css") -}}
@@ -54,7 +52,7 @@
 {{ end }}
 
 <!-- OG data -->
-<meta property="og:locale" content="{{ $.Site.Language.Lang }}" />
+<meta property="og:locale" content="{{ replace $.Site.Language.Locale "-" "_" }}" />
 <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}" />
 <meta property="og:title" content="{{ if .IsHome }}{{ $.Site.Title }}{{ else }}{{ .Title }}{{ end }}">
 <meta property="og:description" content="{{ if .IsHome }}{{ $.Site.Params.Subtitle }}{{ else if .Description}}{{ .Description | plainify }}{{ else }}{{ .Summary | plainify }}{{ end }}" />
@@ -78,7 +76,7 @@
 {{ range .Params.categories }}
   <meta property="article:section" content="{{ . }}" />
 {{ end }}
-{{ if isset .Params "date" }}
+{{ if and .IsPage .Date }}
   <meta property="article:published_time" content="{{ time .Date }}" />
 {{ end }}
 

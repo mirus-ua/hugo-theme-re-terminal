@@ -36,7 +36,7 @@ HERE INSERT ANY CUSTOM <script/> or <style/>
 <h1 class="post-title">
   <a href="{{ .Permalink }}">{{ .Title | markdownify }}</a></h1>
 <div class="post-meta">
-  {{ if .Params.Date }}
+  {{ if .Date }}
     <span class="post-date">
       {{ .Date.Format "2006-01-02" }}
       {{ if $.Site.Params.showLastUpdated }}

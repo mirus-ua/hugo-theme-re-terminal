@@ -1,26 +1,20 @@
-$centerTheme: {{ if $.Site.Params.CenterTheme }}center{{ else }}flex-start{{ end }};
+// The entry point is generated in layouts/_partials/head.html. It loads the
+// accent color and the light/dark variables first, then this file.
+@use "font";
+@use "buttons";
+@use "form";
 
-{{ if in (slice "paper") $.Site.Params.ThemeColor }}
-@import "variables-light";
-{{ else }}
-@import "variables";
-{{ end }}
+@use "header";
+@use "menu";
+@use "logo";
+@use "main";
+@use "post";
+@use "pagination";
+@use "footer";
+@use "banner";
 
-@import "font";
-@import "buttons";
-@import "form";
-
-@import "header";
-@import "menu";
-@import "logo";
-@import "main";
-@import "post";
-@import "pagination";
-@import "footer";
-@import "banner";
-
-@import "prism";
-@import "syntax";
-@import "code";
-@import "terms";
-@import "gist";
+@use "prism";
+@use "syntax";
+@use "code";
+@use "terms";
+@use "gist";
