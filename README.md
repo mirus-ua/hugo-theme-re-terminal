@@ -30,11 +30,13 @@ So, welcome aboard! I'm excited to have you join us on this journey as we shape 
 
 ### Visit repo's wiki (WIP) - https://github.com/mirus-ua/hugo-theme-re-terminal/wiki
 
-### ⚠️ The theme needs at least Hugo **Extended** v0.128.0.
+### ⚠️ The theme needs at least Hugo v0.174.0.
 
 ### ⚠️ The theme needs [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass)
 
-Styles are compiled with Dart Sass, because LibSass was removed in Hugo v0.170.0. Install the `sass` executable and make sure it is in your `PATH` (also on your CI/hosting), for example `brew install sass/sass/sass` or `snap install dart-sass`. See the [Hugo docs](https://gohugo.io/functions/css/sass/#dart-sass) for other platforms and hosting providers.
+Styles are compiled with Dart Sass, because LibSass was removed in Hugo v0.170.0. Install the `sass` executable and make sure it is in your `PATH` (also on your CI/hosting), for example `brew install dart-sass` or `snap install dart-sass`. See the [Hugo docs](https://gohugo.io/functions/css/sass/#dart-sass) for other platforms and hosting providers.
+
+If you can't update Hugo yet, stay on re-Terminal v2.x. It works with Hugo **Extended** from v0.128.0 to v0.169.0. See [Upgrading from v2 to v3](#upgrading-from-v2-to-v3).
 
 re-Terminal before v2.1.0 may work with versions of HUGO less than v0.128.0 below to v0.90.0 if you change the min version manually in mod files, but I didn't test it
 
@@ -45,6 +47,7 @@ re-Terminal before v2.1.0 may work with versions of HUGO less than v0.128.0 belo
 - [Built-in shortcodes](#built-in-shortcodes)
 - [Code highlighting](#code-highlighting)
 - [How to start](#how-to-start)
+- [Upgrading from v2 to v3](#upgrading-from-v2-to-v3)
 - [How to run your site](#how-to-run-your-site)
 - [How to configure](#how-to-configure)
 - [Post archetype](#post-archetype)
@@ -154,7 +157,7 @@ You can also choose **one of the 3 possibilities** to install the theme:
 2. as a standalone local directory
 3. as a git submodule
 
-⚠️ The theme needs at least Hugo **Extended** v0.128.x and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
+⚠️ The theme needs at least Hugo v0.174.0 and [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
 
 ### Install theme as Hugo Module
 
@@ -164,7 +167,7 @@ You can also choose **one of the 3 possibilities** to install the theme:
 # you fetch the theme module.
 #
 # hugo mod init [your website/module name]
-hugo mod get github.com/mirus-ua/hugo-theme-re-terminal
+hugo mod get github.com/mirus-ua/hugo-theme-re-terminal/v3
 ```
 
 and in your config file add:
@@ -172,9 +175,10 @@ and in your config file add:
 ```toml
 [module]
   # this is needed when you fetch the theme as a submodule to your repo.
-  # replacements = "github.com/mirus-ua/hugo-theme-re-terminal -> themes/re-terminal"
+  # The path is relative to the `themes` directory.
+  # replacements = "github.com/mirus-ua/hugo-theme-re-terminal/v3 -> re-terminal"
 [[module.imports]]
-  path = 'github.com/mirus-ua/hugo-theme-re-terminal'
+  path = 'github.com/mirus-ua/hugo-theme-re-terminal/v3'
 ```
 
 Keep in mind that the theme by default won't show up in the `themes` directory. This means that you are using the theme as it was on the repository at the moment you fetched it. Your local `go.sum` file keeps all the references. Read more about Hugo Modules in the [official documentation](https://gohugo.io/hugo-modules/).
@@ -203,6 +207,35 @@ Error: module "re-terminal" not found; either add it as a Hugo Module or store i
 
 then please try to remove `theme = "re-terminal"` from your config file.
 
+## Upgrading from v2 to v3
+
+v3 removes everything that Hugo has deprecated, so it needs a recent Hugo and a few changes in your site:
+
+1. Update Hugo to v0.174.0 or newer. There is no Extended edition anymore, the standard one is enough.
+2. Install [Dart Sass](https://gohugo.io/functions/css/sass/#dart-sass).
+3. If you use the theme as a Hugo Module, change its path to `github.com/mirus-ua/hugo-theme-re-terminal/v3` in your config file and run `hugo mod get github.com/mirus-ua/hugo-theme-re-terminal/v3`.
+4. Update your config file:
+
+   | v2                                 | v3                                      |
+   | ---------------------------------- | --------------------------------------- |
+   | `languageCode = "en-us"`           | `locale = "en-US"`                      |
+   | `languageName = "English"`         | `label = "English"` in `[languages.en]` |
+   | `title` in `[languages.en.params]` | `title` in `[languages.en]`             |
+
+5. The theme follows the new [Hugo folder structure](https://gohugo.io/templates/lookup-order/). Hugo still finds your overrides in the old folders, but it's better to move them too:
+
+   | v2                            | v3                      |
+   | ----------------------------- | ----------------------- |
+   | `layouts/_default/`           | `layouts/`              |
+   | `layouts/_default/terms.html` | `layouts/taxonomy.html` |
+   | `layouts/partials/`           | `layouts/_partials/`    |
+   | `layouts/shortcodes/`         | `layouts/_shortcodes/`  |
+
+6. If your site has its own copies of theme files, these ones from v2 stop the build. Copy them again from v3 and redo your changes:
+
+   - templates: `head.html`, `rss.xml`, `language-menu.html`, `mobile-menu.html`
+   - styles: `footer.scss`, `main.scss`, `menu.scss`, `pagination.scss`, `post.scss`, `style.scss`
+
 ## How to run your site
 
 ```bash
@@ -217,7 +250,7 @@ The theme doesn't require any advanced configuration. Just copy:
 
 ```toml
 baseurl = "/"
-languageCode = "en-us"
+locale = "en-US"
 # Add it only if you keep the theme in the `themes` directory.
 # Remove it if you use the theme as a remote Hugo Module.
 theme = "re-terminal"
@@ -290,9 +323,11 @@ pagination.pagerSize = 5
   site = ""
 
 [languages]
-  [languages.en.params]
-    languageName = "English"
+  [languages.en]
+    label = "English"
     title = "re-Terminal"
+
+  [languages.en.params]
     subtitle = "A simple, retro theme for Hugo"
     owner = ""
     keywords = ""
@@ -311,20 +346,20 @@ pagination.pagerSize = 5
       logoText = "re-Terminal"
       logoHomeLink = "/"
 
-    [languages.en.menu]
+    [languages.en.menus]
       # Submenus is available since v2.1.0
-      # [[languages.en.menu.main]]
+      # [[languages.en.menus.main]]
       #   identifier = "submenuParent"
       #   name = "Submenu"
-      # [[languages.en.menu.main]]
+      # [[languages.en.menus.main]]
       #   parent = "submenuParent"
       #   identifier = "anItem"
       #   name = "AnItem"
-      [[languages.en.menu.main]]
+      [[languages.en.menus.main]]
         identifier = "about"
         name = "About"
         url = "/about"
-      [[languages.en.menu.main]]
+      [[languages.en.menus.main]]
         identifier = "showcase"
         name = "Showcase"
         url = "/showcase"
@@ -333,12 +368,13 @@ pagination.pagerSize = 5
   # In case you would like to make changes to the theme and keep it locally in you repository,
   # uncomment the line below (and correct the local path if necessary).
   # --
-  # replacements = "github.com/mirus-ua/hugo-theme-re-terminal -> themes/re-terminal"
+  # The path is relative to the `themes` directory.
+  # replacements = "github.com/mirus-ua/hugo-theme-re-terminal/v3 -> re-terminal"
 [[module.imports]]
-  path = 'github.com/mirus-ua/hugo-theme-re-terminal'
+  path = 'github.com/mirus-ua/hugo-theme-re-terminal/v3'
 ```
 
-to `config.toml` file in your Hugo root directory and change params fields. In case you need, here's [a YAML version](https://gist.github.com/panr/9eeea6f595c257febdadc11763e3a6d1).
+to `hugo.toml` file in your Hugo root directory and change params fields.
 
 **NOTE:** Please keep in mind that `main menu` supports only one level of nesting.
 
@@ -348,14 +384,14 @@ See the default `post` file params supported by the theme — https://github.com
 
 ## Add-ons
 
-- **Comments** — for adding comments to your blog posts please take a look at `layouts/partials/comments.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/partials/comments.html.
-- **Comments counter** — for adding comments counter to your blog posts please take a look at `layouts/partials/comments_counter.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/partials/comments_counter.html.
-- **Extended Head** — please take a look at `layouts/partials/extended_head.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/partials/extended_head.html
-- **Extended Footer** — please take a look at `layouts/partials/extended_footer.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/partials/extended_footer.html
+- **Comments** — for adding comments to your blog posts please take a look at `layouts/_partials/comments.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/_partials/comments.html.
+- **Comments counter** — for adding comments counter to your blog posts please take a look at `layouts/_partials/comments_counter.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/_partials/comments_counter.html.
+- **Extended Head** — please take a look at `layouts/_partials/extended_head.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/_partials/extended_head.html
+- **Extended Footer** — please take a look at `layouts/_partials/extended_footer.html` https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/_partials/extended_footer.html
 
 ### Low-level add-ons
 
-- **Post base** — Renders bare minimum of posts' content. For motivation and details take a look at https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/partials/single_basic.html
+- **Post base** — Renders bare minimum of posts' content. For motivation and details take a look at https://github.com/mirus-ua/hugo-theme-re-terminal/blob/main/layouts/_partials/single_basic.html
 
 ## How to edit the theme `<a id="how-to-edit" />`
 

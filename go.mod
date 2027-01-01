@@ -1,3 +1,3 @@
-module github.com/mirus-ua/hugo-theme-re-terminal/v2
+module github.com/mirus-ua/hugo-theme-re-terminal/v3
 
 go 1.22
